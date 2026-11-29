@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   CalendarDays,
+  ChartColumn,
   ClipboardList,
   FilePlus2,
   House,
@@ -85,6 +86,7 @@ type AppShellProps = {
     | "create"
     | "accounts"
     | "schedule"
+    | "report"
     | "password";
   roleId: RoleId;
   user?: User | null;
@@ -170,6 +172,20 @@ export function AppShell({ children, active, roleId, user }: AppShellProps) {
   const accountDestinations = canManageAccounts(roleId)
     ? [...destinations, accountDestination]
     : destinations;
+  // The daily report is for PLN staff only; the API refuses vendor accounts.
+  const reportDestinations = !roleId.startsWith("vendor-")
+      ? [
+          ...accountDestinations.slice(0, 2),
+          {
+            id: "report",
+            href: "/laporan",
+            label: "Laporan harian",
+            mobileLabel: "Laporan",
+            icon: ChartColumn,
+          },
+          ...accountDestinations.slice(2),
+        ]
+      : accountDestinations;
   const navigationDestinations =
     roleId === "pdkb"
       ? [
@@ -182,7 +198,7 @@ export function AppShell({ children, active, roleId, user }: AppShellProps) {
             icon: CalendarDays,
           },
         ]
-      : accountDestinations;
+      : reportDestinations;
 
   return (
     <div
